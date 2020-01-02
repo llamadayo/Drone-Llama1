@@ -305,26 +305,28 @@ class Visualizer:
         
         # +str(vehicle.location.global_frame.alt)
         # set a range for checking object center
-        vehicle.mode = "LOITER"
-        vehicle.mode = "GUIDED"
+
         if (roi.position + roi.size*nose_tip)[0] > 360 and label == 'llama':
+            vehicle.mode = "LOITER"
+            vehicle.mode = "GUIDED"
             self.draw_text_with_background(frame, "Make CW Turn", roi.position + line_height * 5.5,font, scale=text_scale)
 
-
-            condition_yaw(1, True, 1)    # CW or CCW depends on where the object is moving 
-            self.draw_text_with_background(frame, str(vehicle.heading)+"..."+str(vehicle.system_status), roi.position + line_height * 8,font, scale=text_scale)
+            condition_yaw(5, True, 1)    # CW or CCW depends on where the object is moving 
+            self.draw_text_with_background(frame, str(vehicle.heading)+"..."+str(vehicle.mode.name), roi.position + line_height * 8,font, scale=text_scale)
 
         elif (roi.position + roi.size*nose_tip)[0] < 280 and label == 'llama':
+            vehicle.mode = "LOITER"
+            vehicle.mode = "GUIDED"
             self.draw_text_with_background(frame, "Make CCW Turn", roi.position + line_height * 5.5,font, scale=text_scale)
-
-
-            condition_yaw(1, True, -1)    # CW or CCW depends on where the object is moving 
-            self.draw_text_with_background(frame, str(vehicle.heading)+"...", roi.position + line_height * 8,font, scale=text_scale)
+            condition_yaw(5, True, -1)    # CW or CCW depends on where the object is moving 
+            self.draw_text_with_background(frame, str(vehicle.heading)+"..."+str(vehicle.mode.name), roi.position + line_height * 8,font, scale=text_scale)
 
         elif (roi.position + roi.size*nose_tip)[0] > 280 and (roi.position + roi.size*nose_tip)[0] < 360 and label == 'llama':
+            vehicle.mode = "LOITER"
+            vehicle.mode = "GUIDED"
             self.draw_text_with_background(frame, "Locked", roi.position + line_height * 5.5,font, scale=text_scale)
             condition_yaw(0, True, 1)    # CW or CCW depends on where the object is moving 
-            self.draw_text_with_background(frame, str(vehicle.heading)+"...", roi.position + line_height * 8,font, scale=text_scale)
+            self.draw_text_with_background(frame, str(vehicle.heading)+"..."+str(vehicle.mode.name), roi.position + line_height * 8,font, scale=text_scale)
 
     def draw_detection_keypoints(self, frame, roi, landmarks):
         keypoints = [landmarks.left_eye,
