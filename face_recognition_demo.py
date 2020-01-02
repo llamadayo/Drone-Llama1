@@ -41,7 +41,7 @@ DEVICE_KINDS = ['CPU', 'GPU', 'FPGA', 'MYRIAD', 'HETERO', 'HDDL']
 
 
 
-connection_string = 'tcp:192.168.0.43:5760'
+connection_string = 'tcp:192.168.50.103:5760'
 print("Connecting to vehicle on: %s" % connection_string)
 vehicle = connect(connection_string, wait_ready=True, baud=57600)
 while vehicle.mode.name != 'GUIDED':
@@ -305,10 +305,10 @@ class Visualizer:
         
         # +str(vehicle.location.global_frame.alt)
         # set a range for checking object center
+        vehicle.mode = "LOITER"
+        vehicle.mode = "GUIDED"
         if (roi.position + roi.size*nose_tip)[0] > 360 and label == 'llama':
             self.draw_text_with_background(frame, "Make CW Turn", roi.position + line_height * 5.5,font, scale=text_scale)
-            vehicle.mode = "LOITER"
-            vehicle.mode = "GUIDED"
 
             condition_yaw(1, True, 1)    # CW or CCW depends on where the object is moving 
             self.draw_text_with_background(frame, str(vehicle.heading)+"..."+str(vehicle.system_status), roi.position + line_height * 8,font, scale=text_scale)
