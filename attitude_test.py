@@ -23,9 +23,9 @@ import math
 
 
 # Connect to the Vehicle
-connection_string = '/dev/serial0'
+connection_string = '/dev/ttyACM0'
 print('Connecting to vehicle on: %s' % connection_string)
-vehicle = connect(connection_string, wait_ready=True)
+vehicle = connect(connection_string, wait_ready=True, baud=115200)
 
 
 
@@ -102,8 +102,8 @@ def to_quaternion(roll = 0.0, pitch = 0.0, yaw = 0.0):
 
 
 # Hold the position for 3 seconds.
-print("Hold position for 3 seconds")
-set_attitude(duration = 3)
+# print("Hold position for 3 seconds")
+# set_attitude(duration = 8)
 
 # Uncomment the lines below for testing roll angle and yaw rate.
 # Make sure that there is enough space for testing this.
@@ -114,15 +114,18 @@ set_attitude(duration = 3)
 # Move the drone forward and backward.
 # Note that it will be in front of original position due to inertia.
 print("Move forward")
-set_attitude(pitch_angle = -5, thrust = 0.5, duration = 3.21)
+set_attitude(pitch_angle = -13, thrust = 0.5, duration = 4.21)
 
 print("Move backward")
-set_attitude(pitch_angle = 5, thrust = 0.5, duration = 3)
+set_attitude(pitch_angle = 10, thrust = 0.5, duration = 4)
 
+vehicle.mode = "POSHOLD"
+x = input("test")
 
 
 # Close vehicle object before exiting script
 print("Close vehicle object")
+
 vehicle.close()
 
 # Shut down simulator if it was started.

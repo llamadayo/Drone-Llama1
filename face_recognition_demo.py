@@ -46,12 +46,17 @@ print("Connecting to vehicle on: %s" % connection_string)
 vehicle = connect(connection_string, wait_ready=True, baud=57600)
 while vehicle.mode.name != 'GUIDED':
     vehicle.mode = "GUIDED"
-    time.sleep(1)
+    time.sleep(0.5)
 while not vehicle.armed :
     vehicle.armed = True
-    time.sleep(1)
-    vehicle.simple_takeoff(alt=30)
-    
+    time.sleep(0.5)
+    vehicle.simple_takeoff(alt=10)
+alt_tmp = 0
+while alt_tmp < 10 * 0.9:
+    if vehicle.location.global_frame.alt != None:
+        alt_tmp = vehicle.location.global_frame.alt
+vehicle.mode = 'LOITER'
+vehicle.mode = 'GUIDED'
 # while vehicle.location.global_frame.alt < 10:
 # vehicle.simple_takeoff(alt=30)
 
@@ -305,8 +310,9 @@ class Visualizer:
         
         # +str(vehicle.location.global_frame.alt)
         # set a range for checking object center
-        vehicle.mode = "LOITER"
-        vehicle.mode = "GUIDED"
+
+        # vehicle.mode = "LOITER"
+        # vehicle.mode = "GUIDED"
         if (roi.position + roi.size*nose_tip)[0] > 360 and label == 'llama':
             self.draw_text_with_background(frame, "Make CW Turn", roi.position + line_height * 5.5,font, scale=text_scale)
 
