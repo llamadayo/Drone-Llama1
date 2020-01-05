@@ -18,7 +18,8 @@
 import logging as log
 import os.path as osp
 import sys
-import time, math
+import time, math, threading
+
 from argparse import ArgumentParser
 
 import cv2
@@ -45,6 +46,9 @@ DEVICE_KINDS = ['CPU', 'GPU', 'FPGA', 'MYRIAD', 'HETERO', 'HDDL']
 connection_string = '/dev/ttyACM0'
 print("Connecting to vehicle on: %s" % connection_string)
 vehicle = connect(connection_string, wait_ready=True, baud=115200)
+
+
+
 # while vehicle.mode.name != 'GUIDED':
 #     vehicle.mode = "GUIDED"
 #     time.sleep(1)
@@ -254,18 +258,27 @@ class Visualizer:
         self.fps = 0
         self.frame_num = 0
         self.frame_count = -1
-
+        
         self.input_crop = None
         if args.crop_width and args.crop_height:
             self.input_crop = np.array((args.crop_width, args.crop_height))
 
         self.frame_timeout = 0 if args.timelapse else 1
 
+        self.distance = laserPing()
+        self.laserStart = time.time()
+        self.threadExist = False
+
     def update_fps(self):
         now = time.time()
+        if (now - self.laserStart) > 1.0 :
+            self.distance = laserPing()
+            self.laserStart = now
+
         self.frame_time = now - self.frame_start_time
         self.fps = 1.0 / self.frame_time
         self.frame_start_time = now
+
 
     def draw_text_with_background(self, frame, text, origin,
                                   font=cv2.FONT_HERSHEY_SIMPLEX, scale=1.0,
@@ -280,7 +293,15 @@ class Visualizer:
                     font, scale, color, thickness)
         return text_size, baseline
 
+
+    # Threading 
+    def set_attitude_thread(self, pitch_angle):
+        set_attitude(pitch_angle = pitch_angle, thrust = 0.5, duration = 1.21)
+        # print(pitch_angle)
+
     def draw_detection_roi(self, frame, roi, identity, nose_tip):
+
+
         label = self.frame_processor \
             .face_identifier.get_identity_label(identity.id)
 
@@ -333,18 +354,28 @@ class Visualizer:
                 vehicle.mode = "GUIDED"
             self.draw_text_with_background(frame, "Locked", roi.position + line_height * 5.5,font, scale=text_scale)
             condition_yaw(0, True, 1)    # CW or CCW depends on where the object is moving 
-            _ = laserPing()
-            if  _ <= 160.0:
+
+            if  self.distance <= 160.0:
                 set_attitude(pitch_angle = 10, thrust = 0.5, duration = 1.21)
+                print("Move backward")
 
-            elif 160.0 < _ < 180.0:
+                # t = threading.Thread(target = self.set_attitude_thread, args=(5,))
 
+
+            elif 160.0 < self.distance < 180.0:
+                # t = threading.Thread(target = self.set_attitude_thread, args=(0,))
+                # t.start()
                 set_attitude(duration = 1)
                 vehicle.mode = "POSHOLD"
-            elif _ >= 180.0:
+                print("Keep")
+
+            elif self.distance >= 180.0:
                 set_attitude(pitch_angle = -10, thrust = 0.5, duration = 1.21)
+                # t = threading.Thread(target = self.set_attitude_thread, args=(-5, ))
+                # t.start()
+                print("Move forward")
                 
-            self.draw_text_with_background(frame, str(vehicle.heading)+"..."+str(vehicle.mode.name)+"..."+str(_), roi.position + line_height * 8,font, scale=text_scale)
+            self.draw_text_with_background(frame, str(vehicle.heading)+"..."+str(vehicle.mode.name)+"..."+str(self.distance), roi.position + line_height * 8,font, scale=text_scale)
 
     def draw_detection_keypoints(self, frame, roi, landmarks):
         keypoints = [landmarks.left_eye,
@@ -560,12 +591,12 @@ def set_attitude(roll_angle = 0.0, pitch_angle = 0.0,
     send_attitude_target(roll_angle, pitch_angle,
                          yaw_angle, yaw_rate, False,
                          thrust)
-    start = time.time()
-    while time.time() - start < duration:
-        send_attitude_target(roll_angle, pitch_angle,
-                             yaw_angle, yaw_rate, False,
-                             thrust)
-        time.sleep(0.1)
+    # start = time.time()
+    # while time.time() - start < duration:
+    #     send_attitude_target(roll_angle, pitch_angle,
+    #                          yaw_angle, yaw_rate, False,
+    #                          thrust)
+    # time.sleep(0.1)
     # Reset attitude, or it will persist for 1s more due to the timeout
     send_attitude_target(0, 0,
                          0, 0, True,
