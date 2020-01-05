@@ -356,7 +356,7 @@ class Visualizer:
             condition_yaw(0, True, 1)    # CW or CCW depends on where the object is moving 
 
             if  self.distance <= 160.0:
-                set_attitude(pitch_angle = 10, thrust = 0.5, duration = 1.21)
+                set_attitude(pitch_angle = 8, thrust = 0.5, duration = 1.21)
                 print("Move backward")
 
                 # t = threading.Thread(target = self.set_attitude_thread, args=(5,))
@@ -370,7 +370,7 @@ class Visualizer:
                 print("Keep")
 
             elif self.distance >= 180.0:
-                set_attitude(pitch_angle = -10, thrust = 0.5, duration = 1.21)
+                set_attitude(pitch_angle = -8, thrust = 0.5, duration = 1.21)
                 # t = threading.Thread(target = self.set_attitude_thread, args=(-5, ))
                 # t.start()
                 print("Move forward")
@@ -596,7 +596,7 @@ def set_attitude(roll_angle = 0.0, pitch_angle = 0.0,
     #     send_attitude_target(roll_angle, pitch_angle,
     #                          yaw_angle, yaw_rate, False,
     #                          thrust)
-    # time.sleep(0.1)
+    # time.sleep(0.01)
     # Reset attitude, or it will persist for 1s more due to the timeout
     send_attitude_target(0, 0,
                          0, 0, True,
