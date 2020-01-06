@@ -281,6 +281,28 @@ class Visualizer:
         self.fps = 1.0 / self.frame_time
         self.frame_start_time = now
 
+    def check_distance(self):
+        if  self.distance <= 160.0:
+            set_attitude(pitch_angle = 5, thrust = 0.5, duration = 1.21)
+            # vehicle.mode = "POSHOLD"
+            print("Move backward, ", self.distance)
+            # t = threading.Thread(target = self.set_attitude_thread, args=(5,))
+
+
+        elif 160.0 < self.distance < 180.0:
+            # t = threading.Thread(target = self.set_attitude_thread, args=(0,))
+            # t.start()
+            set_attitude(duration = 1)
+            vehicle.mode = "POSHOLD"
+            print("Keep, ", self.distance)
+
+        elif self.distance >= 180.0:
+            set_attitude(pitch_angle = -5, thrust = 0.5, duration = 1.21)
+            vehicle.mode = "POSHOLD"
+            # t = threading.Thread(target = self.set_attitude_thread, args=(-5, ))
+            # t.start()
+            print("Move forward, ", self.distance)
+
 
     def draw_text_with_background(self, frame, text, origin,
                                   font=cv2.FONT_HERSHEY_SIMPLEX, scale=1.0,
@@ -357,29 +379,29 @@ class Visualizer:
             self.draw_text_with_background(frame, "Locked", roi.position + line_height * 5.5,font, scale=text_scale)
             condition_yaw(0, True, 1)    # CW or CCW depends on where the object is moving 
 
-            if  self.distance <= 160.0:
-                set_attitude(pitch_angle = 5, thrust = 0.5, duration = 1.21)
-                vehicle.mode = "POSHOLD"
+            # if  self.distance <= 160.0:
+            #     set_attitude(pitch_angle = 5, thrust = 0.5, duration = 1.21)
+            #     # vehicle.mode = "POSHOLD"
 
-                print("Move backward, ", self.distance)
+            #     print("Move backward, ", self.distance)
 
-                # t = threading.Thread(target = self.set_attitude_thread, args=(5,))
+            #     # t = threading.Thread(target = self.set_attitude_thread, args=(5,))
 
 
-            elif 160.0 < self.distance < 180.0:
-                # t = threading.Thread(target = self.set_attitude_thread, args=(0,))
-                # t.start()
-                set_attitude(duration = 1)
-                vehicle.mode = "POSHOLD"
-                print("Keep, ", self.distance)
+            # elif 160.0 < self.distance < 180.0:
+            #     # t = threading.Thread(target = self.set_attitude_thread, args=(0,))
+            #     # t.start()
+            #     set_attitude(duration = 1)
+            #     vehicle.mode = "POSHOLD"
+            #     print("Keep, ", self.distance)
 
-            elif self.distance >= 180.0:
-                set_attitude(pitch_angle = -5, thrust = 0.5, duration = 1.21)
-                vehicle.mode = "POSHOLD"
+            # elif self.distance >= 180.0:
+            #     set_attitude(pitch_angle = -5, thrust = 0.5, duration = 1.21)
+            #     vehicle.mode = "POSHOLD"
 
-                # t = threading.Thread(target = self.set_attitude_thread, args=(-5, ))
-                # t.start()
-                print("Move forward, ", self.distance)
+            #     # t = threading.Thread(target = self.set_attitude_thread, args=(-5, ))
+            #     # t.start()
+            #     print("Move forward, ", self.distance)
                 
             self.draw_text_with_background(frame, str(vehicle.heading)+"..."+str(vehicle.mode.name)+"..."+str(self.distance), roi.position + line_height * 8,font, scale=text_scale)
 
