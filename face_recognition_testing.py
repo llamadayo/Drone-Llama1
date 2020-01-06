@@ -42,8 +42,10 @@ from laserping import laserPing
 DEVICE_KINDS = ['CPU', 'GPU', 'FPGA', 'MYRIAD', 'HETERO', 'HDDL']
 
 
+writer = None
+# connection_string = '/dev/ttyACM0'
+connection_string = 'tcp:192.168.50.103:5760'
 
-connection_string = '/dev/ttyACM0'
 print("Connecting to vehicle on: %s" % connection_string)
 vehicle = connect(connection_string, wait_ready=True, baud=115200)
 
@@ -271,7 +273,7 @@ class Visualizer:
 
     def update_fps(self):
         now = time.time()
-        if (now - self.laserStart) > 0.5 :
+        if (now - self.laserStart) > 0.3 :
             self.distance = laserPing()
             self.laserStart = now
 
@@ -295,8 +297,8 @@ class Visualizer:
 
 
     # Threading 
-    def set_attitude_thread(self, pitch_angle):
-        set_attitude(pitch_angle = pitch_angle, thrust = 0.5, duration = 1.21)
+    # def set_attitude_thread(self, pitch_angle):
+    #     set_attitude(pitch_angle = pitch_angle, thrust = 0.5, duration = 1.21)
         # print(pitch_angle)
 
     def draw_detection_roi(self, frame, roi, identity, nose_tip):
@@ -357,7 +359,9 @@ class Visualizer:
 
             if  self.distance <= 160.0:
                 set_attitude(pitch_angle = 5, thrust = 0.5, duration = 1.21)
-                print("Move backward")
+                vehicle.mode = "POSHOLD"
+
+                print("Move backward, ", self.distance)
 
                 # t = threading.Thread(target = self.set_attitude_thread, args=(5,))
 
@@ -367,13 +371,15 @@ class Visualizer:
                 # t.start()
                 set_attitude(duration = 1)
                 vehicle.mode = "POSHOLD"
-                print("Keep")
+                print("Keep, ", self.distance)
 
             elif self.distance >= 180.0:
                 set_attitude(pitch_angle = -5, thrust = 0.5, duration = 1.21)
+                vehicle.mode = "POSHOLD"
+
                 # t = threading.Thread(target = self.set_attitude_thread, args=(-5, ))
                 # t.start()
-                print("Move forward")
+                print("Move forward, ", self.distance)
                 
             self.draw_text_with_background(frame, str(vehicle.heading)+"..."+str(vehicle.mode.name)+"..."+str(self.distance), roi.position + line_height * 8,font, scale=text_scale)
 
@@ -427,6 +433,9 @@ class Visualizer:
                     tuple(origin.astype(int)), font, text_scale, color, thickness)
 
         cv2.imshow('Face recognition demo', frame)
+
+
+
 
     def should_stop_display(self):
         key = cv2.waitKey(self.frame_timeout) & 0xFF
@@ -493,6 +502,7 @@ class Visualizer:
         cv2.destroyAllWindows()
         vehicle.close()
 
+
     @staticmethod
     def open_input_stream(path):
         log.info("Reading input data from '%s'" % (path))
@@ -513,8 +523,8 @@ class Visualizer:
             log.info("Writing output to '%s'" % (path))
             output_stream = cv2.VideoWriter(path,
                                             cv2.VideoWriter.fourcc(*'MJPG'), fps, frame_size)
-        return output_stream
 
+        return output_stream
 
 
 
