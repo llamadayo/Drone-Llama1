@@ -271,7 +271,7 @@ class Visualizer:
 
     def update_fps(self):
         now = time.time()
-        if (now - self.laserStart) > 1.0 :
+        if (now - self.laserStart) > 0.5 :
             self.distance = laserPing()
             self.laserStart = now
 
@@ -335,7 +335,7 @@ class Visualizer:
                 vehicle.mode = "GUIDED"
             self.draw_text_with_background(frame, "Make CW Turn", roi.position + line_height * 5.5,font, scale=text_scale)
 
-            condition_yaw(5, True, 1)    # CW or CCW depends on where the object is moving 
+            condition_yaw(10, True, 1)    # CW or CCW depends on where the object is moving 
             self.draw_text_with_background(frame, str(vehicle.heading)+"..."+str(vehicle.mode.name), roi.position + line_height * 8,font, scale=text_scale)
 
         elif (roi.position + roi.size*nose_tip)[0] < 280 and label == 'llama':
@@ -344,7 +344,7 @@ class Visualizer:
             if vehicle.mode.name != "GUIDED":
                 vehicle.mode = "GUIDED"
             self.draw_text_with_background(frame, "Make CCW Turn", roi.position + line_height * 5.5,font, scale=text_scale)
-            condition_yaw(5, True, -1)    # CW or CCW depends on where the object is moving 
+            condition_yaw(10, True, -1)    # CW or CCW depends on where the object is moving 
             self.draw_text_with_background(frame, str(vehicle.heading)+"..."+str(vehicle.mode.name), roi.position + line_height * 8,font, scale=text_scale)
 
         elif (roi.position + roi.size*nose_tip)[0] > 280 and (roi.position + roi.size*nose_tip)[0] < 360 and label == 'llama':
@@ -356,7 +356,7 @@ class Visualizer:
             condition_yaw(0, True, 1)    # CW or CCW depends on where the object is moving 
 
             if  self.distance <= 160.0:
-                set_attitude(pitch_angle = 8, thrust = 0.5, duration = 1.21)
+                set_attitude(pitch_angle = 5, thrust = 0.5, duration = 1.21)
                 print("Move backward")
 
                 # t = threading.Thread(target = self.set_attitude_thread, args=(5,))
@@ -370,7 +370,7 @@ class Visualizer:
                 print("Keep")
 
             elif self.distance >= 180.0:
-                set_attitude(pitch_angle = -8, thrust = 0.5, duration = 1.21)
+                set_attitude(pitch_angle = -5, thrust = 0.5, duration = 1.21)
                 # t = threading.Thread(target = self.set_attitude_thread, args=(-5, ))
                 # t.start()
                 print("Move forward")
