@@ -19,13 +19,14 @@ from dronekit import connect, VehicleMode, LocationGlobal, LocationGlobalRelativ
 from pymavlink import mavutil # Needed for command message definitions
 import time
 import math
+from laserping import laserPing
 
 
 
 # Connect to the Vehicle
-connection_string = '/dev/ttyACM0'
+connection_string = '/dev/serial0'
 print('Connecting to vehicle on: %s' % connection_string)
-vehicle = connect(connection_string, wait_ready=True, baud=115200)
+vehicle = connect(connection_string, wait_ready=True, baud=57600)
 
 
 
@@ -113,14 +114,25 @@ def to_quaternion(roll = 0.0, pitch = 0.0, yaw = 0.0):
 
 # Move the drone forward and backward.
 # Note that it will be in front of original position due to inertia.
-print("Move forward")
-set_attitude(pitch_angle = -13, thrust = 0.5, duration = 4.21)
+while True:
 
-print("Move backward")
-set_attitude(pitch_angle = 10, thrust = 0.5, duration = 4)
+    if laserPing() >= 150.0:
+        print("Move forward")
+        set_attitude(pitch_angle = -5, thrust = 0.5, duration = 3.21)
+        while vehicle.mode.name != 'POSHOLD':
+            vehicle.mode = "POSHOLD"
 
-vehicle.mode = "POSHOLD"
-x = input("test")
+    elif laserPing() < 150.0:
+        print("Move backward")
+        set_attitude(pitch_angle = 5, thrust = 0.5, duration = 3)
+        vehicle.mode = "POSHOLD"
+        while vehicle.mode.name != 'POSHOLD':
+            vehicle.mode = "POSHOLD"
+    print(vehicle.mode)
+    x = input("test")
+    vehicle.mode = "POSHOLD"
+
+    break
 
 
 # Close vehicle object before exiting script

@@ -38,16 +38,19 @@ import dronekit
 from pymavlink import mavutil
 from dronekit import LocationGlobal
 
-from laserping import laserPing
+# from laserping import laserPing
 DEVICE_KINDS = ['CPU', 'GPU', 'FPGA', 'MYRIAD', 'HETERO', 'HDDL']
 
 
 writer = None
 # connection_string = '/dev/ttyACM0'
-connection_string = 'tcp:192.168.50.103:5760'
+connection_string = '/dev/serial0'
+
+# connection_string = 'tcp:192.168.50.103:5760'
 
 print("Connecting to vehicle on: %s" % connection_string)
-vehicle = connect(connection_string, wait_ready=True, baud=115200)
+# vehicle = connect(connection_string, wait_ready=True, baud=115200)
+vehicle = connect(connection_string, wait_ready=True, baud=57600)
 
 
 
@@ -266,21 +269,21 @@ class Visualizer:
             self.input_crop = np.array((args.crop_width, args.crop_height))
 
         self.frame_timeout = 0 if args.timelapse else 1
-
-        self.distance = laserPing()
-        self.laserStart = time.time()
-        self.threadExist = False
+        self.check_counter = 0
+        # self.distance = laserPing()
+        # self.laserStart = time.time()
+        # self.distance_update_timer = time.time()
 
     def update_fps(self):
         now = time.time()
-        if (now - self.laserStart) > 0.3 :
-            self.distance = laserPing()
-            self.laserStart = now
+        # if (now - self.laserStart) > 0.3 :
+            # self.distance = laserPing()
+            # self.laserStart = now
 
         self.frame_time = now - self.frame_start_time
         self.fps = 1.0 / self.frame_time
         self.frame_start_time = now
-
+        # self.distance_update_counter = self.distance_update_counter + 1
 
     def draw_text_with_background(self, frame, text, origin,
                                   font=cv2.FONT_HERSHEY_SIMPLEX, scale=1.0,
@@ -311,7 +314,7 @@ class Visualizer:
         cv2.rectangle(frame,
                       tuple(roi.position), tuple(roi.position + roi.size),
                       (0, 220, 0), 2)
-
+        # print (tuple(roi.position), tuple(roi.size))
         # Draw identity label
         text_scale = 0.5
         font = cv2.FONT_HERSHEY_SIMPLEX
@@ -326,30 +329,36 @@ class Visualizer:
         self.draw_text_with_background(frame, text,
                                        roi.position - line_height * 0.5,
                                        font, scale=text_scale)
+        self.draw_text_with_background(frame, str(roi.size),roi.position + line_height * 8,font, scale=text_scale)
         
         # +str(vehicle.location.global_frame.alt)
         # set a range for checking object center
 
-        if (roi.position + roi.size*nose_tip)[0] > 360 and label == 'llama':
+
+        # if vehicle.mode.name != "GUIDED":
+            # vehicle.mode = "GUIDED"
+
+        if (roi.position + roi.size*nose_tip)[0] >= 440 and label == 'shieh':
             # vehicle.mode = "LOITER"
             # vehicle.mode = "GUIDED"
             if vehicle.mode.name != "GUIDED":
                 vehicle.mode = "GUIDED"
             self.draw_text_with_background(frame, "Make CW Turn", roi.position + line_height * 5.5,font, scale=text_scale)
 
-            condition_yaw(10, True, 1)    # CW or CCW depends on where the object is moving 
+            condition_yaw(5, True, 1)    # CW or CCW depends on where the object is moving 
             self.draw_text_with_background(frame, str(vehicle.heading)+"..."+str(vehicle.mode.name), roi.position + line_height * 8,font, scale=text_scale)
-
-        elif (roi.position + roi.size*nose_tip)[0] < 280 and label == 'llama':
+            # time.sleep(2)
+        elif (roi.position + roi.size*nose_tip)[0] <= 260 and label == 'shieh':
             # vehicle.mode = "LOITER"
             # vehicle.mode = "GUIDED"
             if vehicle.mode.name != "GUIDED":
                 vehicle.mode = "GUIDED"
             self.draw_text_with_background(frame, "Make CCW Turn", roi.position + line_height * 5.5,font, scale=text_scale)
-            condition_yaw(10, True, -1)    # CW or CCW depends on where the object is moving 
+            condition_yaw(5, True, -1)    # CW or CCW depends on where the object is moving 
             self.draw_text_with_background(frame, str(vehicle.heading)+"..."+str(vehicle.mode.name), roi.position + line_height * 8,font, scale=text_scale)
+            # time.sleep(2)
 
-        elif (roi.position + roi.size*nose_tip)[0] > 280 and (roi.position + roi.size*nose_tip)[0] < 360 and label == 'llama':
+        elif (roi.position + roi.size*nose_tip)[0] > 260 and (roi.position + roi.size*nose_tip)[0] < 440 and label == 'shieh':
             # vehicle.mode = "LOITER"
             # vehicle.mode = "GUIDED"
             if vehicle.mode.name != "GUIDED":
@@ -357,30 +366,47 @@ class Visualizer:
             self.draw_text_with_background(frame, "Locked", roi.position + line_height * 5.5,font, scale=text_scale)
             condition_yaw(0, True, 1)    # CW or CCW depends on where the object is moving 
 
-            if  self.distance <= 160.0:
-                set_attitude(pitch_angle = 5, thrust = 0.5, duration = 1.21)
-                # vehicle.mode = "POSHOLD"
 
-                print("Move backward, ", self.distance)
+            if self.check_counter == 10:
 
-                # t = threading.Thread(target = self.set_attitude_thread, args=(5,))
+                if  roi.size[0]*roi.size[1] <= 5000.0:
+                # if  self.distance <= 160.0:
+                    set_attitude(pitch_angle = -5, thrust = 0.5, duration = 2.21)
+                    # vehicle.mode = "POSHOLD"
+
+                    print("Move forward, ", roi.size[0]*roi.size[1] )
 
 
-            elif 160.0 < self.distance < 180.0:
-                # t = threading.Thread(target = self.set_attitude_thread, args=(0,))
-                # t.start()
-                set_attitude(duration = 1)
+                    # t = threading.Thread(target = self.set_attitude_thread, args=(5,))
+
+
+                elif 5000 < roi.size[0]*roi.size[1] < 10000:
+                    # t = threading.Thread(target = self.set_attitude_thread, args=(0,))
+                    # t.start()
+                    set_attitude(duration = 1)
+                    vehicle.mode = "POSHOLD"
+                    print("Keep, ", roi.size[0]*roi.size[1] )
+
+
+                elif roi.size[0]*roi.size[1] >= 10000:
+                # elif self.distance >= 185.0:
+                    set_attitude(pitch_angle = 5, thrust = 0.5, duration = 2.21)
+                    # vehicle.mode = "POSHOLD"
+
+                    # t = threading.Thread(target = self.set_attitude_thread, args=(-5, ))
+                    # t.start()
+                    print("Move backward, ", roi.size[0]*roi.size[1] )
+
+                    # print(self.distance_update_counter)
+                    # self.distance_update_counter = 0
+                    # vehicle.mode = "POSHOLD"
+                self.check_counter = 0
                 vehicle.mode = "POSHOLD"
-                print("Keep, ", self.distance)
 
-            elif self.distance >= 180.0:
-                set_attitude(pitch_angle = -5, thrust = 0.5, duration = 1.21)
-                vehicle.mode = "POSHOLD"
+            else:
+                self.check_counter = self.check_counter + 1
+            # time.sleep(2)
 
-                # t = threading.Thread(target = self.set_attitude_thread, args=(-5, ))
-                # t.start()
-                print("Move forward, ", self.distance)
-                
             self.draw_text_with_background(frame, str(vehicle.heading)+"..."+str(vehicle.mode.name)+"..."+str(self.distance), roi.position + line_height * 8,font, scale=text_scale)
 
     def draw_detection_keypoints(self, frame, roi, landmarks):
@@ -601,15 +627,15 @@ def set_attitude(roll_angle = 0.0, pitch_angle = 0.0,
     send_attitude_target(roll_angle, pitch_angle,
                          yaw_angle, yaw_rate, False,
                          thrust)
-    # start = time.time()
-    # while time.time() - start < duration:
-    #     send_attitude_target(roll_angle, pitch_angle,
-    #                          yaw_angle, yaw_rate, False,
-    #                          thrust)
-    # time.sleep(0.01)
+    start = time.time()
+    while time.time() - start < duration:
+        send_attitude_target(roll_angle, pitch_angle,
+                             yaw_angle, yaw_rate, False,
+                             thrust)
+        time.sleep(0.1)
     # Reset attitude, or it will persist for 1s more due to the timeout
     send_attitude_target(0, 0,
-                         0, 0, True,
+                         None, 0, True,
                          thrust)
 
 def to_quaternion(roll = 0.0, pitch = 0.0, yaw = 0.0):
