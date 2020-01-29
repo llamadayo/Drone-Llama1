@@ -45,4 +45,6 @@ The simple dashboard repo.
 
 ## Simple_Drone_Tracking
 
-* [face_recognition_ROI.py](./Simple_Drone_Tracking/face_recognition_ROI.py) : Modify the example in OpenModelZoo, recognize face and calculate the size of ROI to make a decision of moving the drone forward or backward (via setting attitude of the vehicle)
+* [face_recognition_ROI.py](./Simple_Drone_Tracking/face_recognition_ROI.py) : Modify the example in OpenModelZoo, recognize face and calculate the size of ROI to make a decision of moving the drone forward or backward (via setting attitude of the vehicle)  
+
+![Demo](./Simple_Drone_Tracking/demo.png)  
