@@ -28,6 +28,16 @@ Test the link to flight Controller with DroneKit
 Send MavLink packet to set attitude  
 * [attitude_test.py](./attitude_test.py)
 
+Shared DroneKit, sensor, and telemetry helpers live in [drone_llama](./drone_llama).
+
+Optional environment variables:
+
+| Name | Default | Purpose |
+|------|---------|---------|
+| `DRONE_LLAMA_CONNECTION` | `/dev/serial0` | DroneKit connection string |
+| `DRONE_LLAMA_BAUD` | `57600` | Serial baud rate |
+| `DRONE_LLAMA_FIREBASE_CREDENTIALS` | `./pixhawk4-h380-firebase-adminsdk-kdncz-7e81038800.json` | Firebase service account JSON path |
+
 ---
 
 ## Simple_DashBoard  
